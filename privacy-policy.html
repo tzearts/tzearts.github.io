@@ -27,7 +27,7 @@
 <body>
 <div class="wrap">
   <h1>Privacy Policy</h1>
-  <p class="meta">Classic Game Hub · Last updated: 15 October 2026</p>
+  <p class="meta">Classic Game Hub · Last updated: 1 December 2026</p>
   <p class="lang"><a href="#he">עברית ←</a></p>
 
   <div class="card">
@@ -36,7 +36,8 @@
     (Google Play gives us an order record) or if you email us (section 2). Some data does reach third parties:
     Google AdMob uses data such as an advertising identifier to show ads; Google Play handles purchases and ratings;
     a time service is asked for the current date each time the app starts and when some screens open (it sees your
-    IP address); and, only if you use
+    IP address); Google Firebase Analytics counts how many players open the app (on by default; you can turn it off
+    in Settings, section 6); and, only if you use
     <strong>Nearby play</strong>, your display name and the game are broadcast to nearby phones while your Nearby play
     screen is open, and your display name and moves go directly to the nearby phone you play with. Details in sections 4–8. How long
     data is kept, how to delete it and your rights: sections 10–13.</p>
@@ -51,8 +52,9 @@
 
   <h2>2. Information we collect</h2>
   <p>We have no servers that receive data from the app. The app has no sign-up, no login and no user accounts,
-  and it does not ask for your email, phone number, contacts or photos (the only name it uses is an optional
-  display name you choose for Nearby play). The app never reads or records your phone's location (the reply to the
+  and it does not ask for your email, phone number or contacts (the only name it uses is an optional
+  display name you choose for Nearby play). If you pick your own picture for the main screen, it stays on your phone
+  (section 3). The app never reads or records your phone's location (the reply to the
   time check in section 5 includes a country estimated from your IP address, which the app ignores). Some third parties do
   receive data from the app, as described in sections 4–8.</p>
   <p>We (the developer) receive personal data only in these two cases:</p>
@@ -66,6 +68,8 @@
         you write. We use them only to answer you and handle your request, keep them only as long as needed for
         that, and delete them sooner if you ask.</li>
   </ul>
+  <p>We also see summary reports from Google Firebase Analytics. We use them only to count how many players open the
+  app. These reports do not show names (section 6).</p>
 
   <h2>3. Data stored on your device</h2>
   <p>To make the games work, the app saves the following <em>locally on your device only</em> (in the app's
@@ -75,6 +79,9 @@
     <li>Your scores, statistics, achievements, coins, campaign progress, and Sudoku stage progress.</li>
     <li>The display name you choose for Nearby play (if any). An older version of the app may also have saved the
         display name of a past Nearby opponent in your statistics (section 4).</li>
+    <li>The optional picture you choose for the main screen (Settings, Main screen, My photo). You pick it yourself in
+        Android's photo picker, which gives the app that one picture only. It is never sent anywhere, it is not
+        included in a 💾 Backup Save file, and you can remove it in the same place.</li>
     <li>Your daily-reminder preference. The optional <strong>daily reminder</strong> is a local notification
         scheduled entirely on your device (this is what the notification permission is used for). It involves no
         server and sends nothing anywhere. You can turn it off in the app's Settings or in Android's notification
@@ -171,7 +178,17 @@
         <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">policies.google.com/privacy</a>, and partner data use at
         <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">policies.google.com/technologies/partner-sites</a>.</li>
   </ul>
-  <p>Apart from AdMob, the app contains no analytics and no other third-party tracking SDKs.</p>
+  <p><strong>Player count (Google Firebase Analytics).</strong> To know how many people use the app, the app uses
+  Google Firebase Analytics, and we use it only for that count. It is <strong>on by default</strong>, and you can turn it off at any time in
+  <strong>Settings → Count my visits</strong>. It counts app openings and time in the app. Firebase receives a random
+  app-installation identifier, basic device and app information (such as phone model, Android version, language and
+  app version) and your IP address, from which Google estimates your country; Google says it masks the IP address. It
+  does <strong>not</strong> receive your name, your games, your moves or your saved progress, and the app does not
+  send any custom events. Collection of the advertising ID and ad personalization are turned off for Analytics.
+  Turning it off stops future collection and resets the Analytics data on your phone; it does not by itself delete
+  data Google already received. Google processes this data for us under its terms:
+  <a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener noreferrer">Firebase privacy information</a>.
+  Apart from AdMob and Firebase Analytics, the app contains no other third-party tracking SDKs.</p>
   
 
   <h2>7. In-app purchases and ratings (Google Play)</h2>
@@ -233,7 +250,7 @@
         is open. To limit repeated invitations, the app also remembers, in memory only, the temporary Nearby ID
         of a phone whose invitation to you was declined, cancelled, went unanswered or failed, and when such
         invitations happened. This is never saved or sent, and it is forgotten when the app is closed.</li>
-    <li><strong>Google (AdMob, Google Play) and the time service</strong> keep the data they receive for the
+    <li><strong>Google (AdMob, Google Play, Firebase Analytics) and the time service</strong> keep the data they receive for the
         periods set in their own policies (for Google:
         <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">policies.google.com/privacy</a>).
         We cannot access or delete that data; please use their privacy tools or contact them.</li>
@@ -341,7 +358,7 @@
 
   <div dir="rtl" lang="he" id="he">
   <h1>מדיניות פרטיות</h1>
-  <p class="meta">Classic Game Hub · עודכן לאחרונה: 15 באוקטובר 2026</p>
+  <p class="meta">Classic Game Hub · עודכן לאחרונה: 1 בדצמבר 2026</p>
   <p class="meta">המדיניות כתובה בלשון זכר מטעמי נוחות בלבד, והיא פונה לכל המגדרים.</p>
   <p class="lang"><a href="#">English ↑</a></p>
 
@@ -350,7 +367,8 @@
     במכשיר. אנחנו (המפתח) מקבלים מידע אישי רק אם קנית משהו (Google Play מעביר לנו רשומת הזמנה) או אם שלחת לנו מייל
     (סעיף 2). חלק מהמידע כן מגיע לצדדים שלישיים: Google AdMob משתמש במידע כמו מזהה פרסום כדי להציג מודעות;
     Google Play מטפל ברכישות ובדירוגים; בכל פתיחה של האפליקציה, וכשנפתחים בה מסכים מסוימים, האפליקציה שואלת שירות
-    שעה מה התאריך (השירות רואה את כתובת ה-IP שלך); ורק אם אתה משתמש ב<strong>משחק עם טלפון קרוב</strong>, שם התצוגה שלך והמשחק משודרים לטלפונים קרובים כל
+    שעה מה התאריך (השירות רואה את כתובת ה-IP שלך); Google Firebase Analytics סופר כמה שחקנים פותחים את האפליקציה
+    (מופעל כברירת מחדל, ואפשר לכבות אותו בהגדרות, סעיף 6); ורק אם אתה משתמש ב<strong>משחק עם טלפון קרוב</strong>, שם התצוגה שלך והמשחק משודרים לטלפונים קרובים כל
     עוד מסך המשחק עם טלפון קרוב פתוח אצלך, ושם התצוגה והמהלכים עוברים ישירות לטלפון הקרוב שאיתו אתה משחק. פרטים בסעיפים 4–8. כמה זמן המידע
     נשמר, איך מוחקים אותו והזכויות שלך: סעיפים 10–13.</p>
   </div>
@@ -363,7 +381,8 @@
 
   <h2>2. מידע שאנחנו אוספים</h2>
   <p>אין לנו שרתים שמקבלים מידע מהאפליקציה. אין באפליקציה הרשמה, התחברות או חשבונות משתמש, והיא לא מבקשת אימייל,
-  מספר טלפון, אנשי קשר או תמונות (השם היחיד שהיא משתמשת בו הוא שם תצוגה אופציונלי שאתה בוחר למשחק עם טלפון קרוב).
+  מספר טלפון או אנשי קשר (השם היחיד שהיא משתמשת בו הוא שם תצוגה אופציונלי שאתה בוחר למשחק עם טלפון קרוב). אם בחרת
+  תמונה משלך למסך הראשי, היא נשארת בטלפון שלך (סעיף 3).
   האפליקציה לעולם לא קוראת ולא שומרת את המיקום של הטלפון שלך (התשובה לבדיקת השעה בסעיף 5 כוללת מדינה שמוערכת לפי
   כתובת ה-IP שלך, והאפליקציה מתעלמת ממנה). חלק מהצדדים השלישיים כן מקבלים מידע מהאפליקציה, כמתואר
   בסעיפים 4–8.</p>
@@ -377,6 +396,8 @@
     <li><strong>מיילים שאתה שולח לנו.</strong> אם תכתוב לנו (סעיף 16), נקבל את כתובת המייל שלך ואת מה שכתבת. נשתמש
         בהם רק כדי לענות לך ולטפל בבקשה, נשמור אותם רק כל עוד זה נחוץ לשם כך, ונמחק אותם קודם אם תבקש.</li>
   </ul>
+  <p>אנחנו גם רואים דוחות מסכמים מ-Google Firebase Analytics. אנחנו משתמשים בהם רק כדי לספור כמה שחקנים פותחים את
+  האפליקציה. בדוחות האלה לא מופיעים שמות (סעיף 6).</p>
 
   <h2>3. מידע שנשמר במכשיר שלך</h2>
   <p>כדי שהמשחקים יעבדו, האפליקציה שומרת את הדברים הבאים <em>במכשיר שלך בלבד</em> (באחסון ה-WebView של
@@ -386,6 +407,9 @@
     <li>ניקוד, סטטיסטיקות, הישגים, מטבעות, התקדמות בקמפיין ובשלבי הסודוקו.</li>
     <li>שם התצוגה שבחרת למשחק עם טלפון קרוב (אם בחרת). ייתכן שגרסה ישנה של האפליקציה שמרה בסטטיסטיקות גם את שם
         התצוגה של יריב קודם במשחק כזה (סעיף 4).</li>
+    <li>התמונה האופציונלית שבחרת למסך הראשי (הגדרות, מסך ראשי, תמונה שלי). אתה בוחר אותה בעצמך בבוחר התמונות של
+        אנדרואיד, שנותן לאפליקציה רק את התמונה הזו. היא לא נשלחת לשום מקום, היא לא נכללת בקובץ 💾 גיבוי שמירה, ואפשר
+        להסיר אותה באותו מקום.</li>
     <li>העדפת התזכורת היומית. <strong>התזכורת היומית</strong> (אופציונלית) היא התראה מקומית שמתוזמנת כולה במכשיר
         (לשם כך משמשת הרשאת ההתראות). היא לא כוללת שרת ולא שולחת דבר. אפשר לכבות אותה בהגדרות האפליקציה או בהגדרות
         ההתראות של אנדרואיד.</li>
@@ -475,7 +499,16 @@
         של שותפים:
         <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">policies.google.com/technologies/partner-sites</a>.</li>
   </ul>
-  <p>מלבד AdMob, אין באפליקציה כלי אנליטיקה או כלי מעקב אחרים של צד שלישי.</p>
+  <p><strong>ספירת שחקנים (Google Firebase Analytics).</strong> כדי לדעת כמה אנשים משתמשים באפליקציה, היא משתמשת
+  ב-Google Firebase Analytics, ואנחנו משתמשים בו רק לספירה הזו. הספירה <strong>מופעלת כברירת מחדל</strong>, ואפשר לכבות אותה בכל רגע
+  ב<strong>הגדרות ← לספור את הכניסות שלי</strong>. היא סופרת פתיחות של האפליקציה וזמן שימוש בה. Firebase מקבל מזהה
+  התקנה אקראי, מידע בסיסי על המכשיר והאפליקציה (כמו דגם הטלפון, גרסת אנדרואיד, שפה וגרסת האפליקציה) ואת כתובת ה-IP,
+  שלפיה Google מעריכה את המדינה שלך; לפי Google, כתובת ה-IP מוסתרת חלקית. הוא <strong>לא</strong> מקבל את השם שלך,
+  את המשחקים, את המהלכים או את ההתקדמות השמורה, והאפליקציה לא שולחת אירועים משלה. איסוף מזהה הפרסום והתאמת
+  פרסומות אישית כבויים ב-Analytics. כיבוי הספירה מפסיק איסוף מכאן והלאה ומאפס את נתוני Analytics בטלפון, אבל לא
+  מוחק בעצמו מידע ש-Google כבר קיבלה. Google מעבדת את המידע הזה עבורנו לפי התנאים שלה:
+  <a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener noreferrer">מידע פרטיות של Firebase</a>.
+  מלבד AdMob ו-Firebase Analytics, אין באפליקציה כלי מעקב אחרים של צד שלישי.</p>
 
   <h2>7. רכישות ודירוגים (Google Play)</h2>
   <p>האפליקציה מציעה רכישות אופציונליות (חבילות מטבעות ושדרוג פרימיום חד-פעמי). התשלום מטופל כולו על ידי
@@ -531,7 +564,7 @@
         הזמנות חוזרות, האפליקציה גם זוכרת, בזיכרון בלבד, את המזהה הזמני של Nearby של טלפון שהזמנה ממנו אליך
         נדחתה, בוטלה, לא נענתה או נכשלה, ומתי היו הזמנות כאלה. המידע הזה אף פעם לא נשמר ולא נשלח, והוא נמחק
         כשהאפליקציה נסגרת.</li>
-    <li><strong>Google ‏(AdMob ו-Google Play) ושירות השעה</strong> שומרים את המידע שהם מקבלים לתקופות שנקבעות
+    <li><strong>Google ‏(AdMob, ‏Google Play ו-Firebase Analytics) ושירות השעה</strong> שומרים את המידע שהם מקבלים לתקופות שנקבעות
         במדיניות שלהם (של Google:
         <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">policies.google.com/privacy</a>).
         איננו יכולים לגשת למידע הזה או למחוק אותו; לשם כך השתמש בכלי הפרטיות שלהם או פנה אליהם.</li>
