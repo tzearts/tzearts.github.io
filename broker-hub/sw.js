@@ -2,7 +2,7 @@
    קוד ותצוגה: cache קודם ורענון ברקע (stale-while-revalidate) — פתיחה מהירה
    גם בלי קליטה, ועדכונים מגיעים בפתיחה הבאה. אייקונים: cache בלבד.
    חשוב: להעלות את מספר הגרסה בכל שינוי בקבצים! */
-var CACHE = 'broker-hub-v1.7.1';
+var CACHE = 'broker-hub-v1.7.2';
 var ASSETS = [
   './',
   './index.html',
