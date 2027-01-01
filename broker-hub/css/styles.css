@@ -496,6 +496,15 @@ body:has(.dock) .toast{bottom:calc(var(--safe-bot) + 124px)}
 .done-num{display:grid;place-items:center}
 .done-num span{min-width:24px;padding:0 5px;border-radius:6px;background:var(--color-done);color:var(--color-enamel-ink);font:700 13px/20px var(--font-body);text-align:center;box-shadow:0 0 0 1.5px var(--color-enamel-ink)}
 
+/* שאר השכונות: סגורות עד שפותחים */
+.nbx{border-bottom:1px solid var(--color-rule)}
+.nbx summary{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);min-height:60px;cursor:pointer;list-style:none}
+.nbx summary::-webkit-details-marker{display:none}
+.nbx summary b{display:block}
+.nbx summary small,.act small.muted{color:var(--color-muted);font-size:var(--text-sm);font-weight:400}
+.nbx[open]{padding-bottom:var(--s4)}
+.act .prop-main{text-align:right}
+
 /* בתים חדשים */
 .chips+.card,.chips+.note{margin-top:var(--s4)}
 .new-say{font-size:var(--text-lg);font-weight:600;line-height:1.4;margin-bottom:var(--s3)}
