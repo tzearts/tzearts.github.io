@@ -246,8 +246,8 @@
   var YAD2 = 'https://www.yad2.co.il/realestate/forsale/south?';
   var YAD2_RAMOT = YAD2 + 'multiNeighborhood=38%2C991397', YAD2_CITY = YAD2 + 'area=22&city=9000';
 
-  function streetCode(street) {
-    if (!street) return 0;
+  function findStreet(street) {
+    if (!street) return null;
     var words = function (v) { return plainName(v).split(' ').sort().join(' '); };
     var all = D.allStreets(), want = words(street);
     var hit = all.filter(function (x) { return x.street === street || x.key === street; })[0];
@@ -255,14 +255,16 @@
       var near = all.filter(function (x) { return words(x.street) === want || words(x.key) === want; });
       if (near.length === 1) hit = near[0];
     }
-    return hit ? hit.code : 0;
+    return hit || null;
   }
+  function streetCode(street) { var hit = findStreet(street); return hit ? hit.code : 0; }
+  function yad2Street(street) { var code = streetCode(street); return code ? YAD2_CITY + '&street=' + String(code).padStart(4, '0') : ''; }
   function siteLinksHTML(nbId, street) {
     var code = streetCode(street), nb = D.neighborhoods.filter(function (n) { return n.id === nbId; })[0];
     var city = 'כל באר שבע', gov = 'https://www.nadlan.gov.il/?view=';
     var deals = code ? [gov + 'street&id=' + (90000000 + code) + '&page=deals', street] :
       NADLAN_NB[nbId] ? [gov + 'neighborhood&id=' + NADLAN_NB[nbId] + '&page=deals', nb.name] : [gov + 'settlement&id=9000&page=deals', city];
-    var ads = code ? [YAD2_CITY + '&street=' + String(code).padStart(4, '0'), street] : nbId === 'ramot' ? [YAD2_RAMOT, 'רמות'] : [YAD2_CITY, city];
+    var ads = code ? [yad2Street(street), street] : nbId === 'ramot' ? [YAD2_RAMOT, 'רמות'] : [YAD2_CITY, city];
     function row(icon, label, to) {
       return '<a class="act" href="' + esc(to[0]) + '" target="_blank" rel="noopener">' + UI.icon(icon) +
         '<span class="prop-main">' + label + '<small class="muted">' + esc(to[1]) + '</small></span></a>';
@@ -790,7 +792,8 @@
         (c.prefNeighborhood ? '<span class="chip">' + esc((D.neighborhoods.filter(function (n) { return n.id === c.prefNeighborhood; })[0] || {}).name || '') + '</span>' : '');
       (c.reqFeatures || []).forEach(function (f) { body += '<span class="chip on">' + esc(D.featureLabel(f)) + '</span>'; });
       body += '</div></div>';
-      body += '<button class="btn gold" id="matchClBtn">מצאי דירות מתאימות</button><div style="height:8px"></div>';
+      body += '<button class="btn gold" id="matchClBtn">מצאי דירות מתאימות</button><div style="height:8px"></div>' +
+        '<button class="btn soft" id="aiClBtn">חיפוש AI ברשת</button><div style="height:8px"></div>';
     }
 
     if (c.notes) body += '<div class="card"><b>הערות:</b><div class="note">' + esc(c.notes) + '</div></div>';
@@ -818,6 +821,8 @@
     UI.openModal('כרטיס לקוח', body);
     $('#editClBtn').addEventListener('click', function () { UI.closeModal(); clientForm(c); });
     if (c.type !== 'seller') {
+      var aBtn = document.getElementById('aiClBtn');
+      if (aBtn) aBtn.addEventListener('click', function () { window.Finder.open(c.id); });
       var mBtn = document.getElementById('matchClBtn');
       if (mBtn) mBtn.addEventListener('click', function () {
         UI.closeModal();
@@ -993,10 +998,12 @@
       UI.field('מחיר עד', UI.numInput('mMaxPrice', crit.maxPrice)) + '</div>' +
       UI.field('מאפיינים חובה', UI.toggleGroup('mFeat', D.features, crit.features)) +
       '<button class="btn gold" id="runMatch">מצאי התאמות</button></details>' +
+      (fromClient ? '<button class="btn soft" id="aiMatch">חיפוש AI ברשת</button>' : '') +
       '<div id="matchResults"></div>';
 
     $('#app').innerHTML = html;
     UI.bindToggleGroup('mFeat');
+    if (fromClient) $('#aiMatch').addEventListener('click', function () { window.Finder.open(fromClient.id); });
 
     function bindResults() {
       document.querySelectorAll('[data-mprop]').forEach(function (card) {
@@ -2537,8 +2544,10 @@
     areas: renderAreas,
     dist: renderDistribution,
     exportBackup: exportBackup,
-    /* לשימוש js/alerts.js */
+    /* לשימוש js/alerts.js ו-js/finder.js */
     tools: {
+      findStreet: findStreet, yad2Street: yad2Street, matchCard: matchCard, fmtDate: fmtDate, copyText: copyText,
+      yad2: function (nbId) { return nbId === 'ramot' ? YAD2_RAMOT : YAD2_CITY; },
       parseListing: parseListing, priceHTML: priceHTML,
       propertyForm: function (p) { propertyForm(null, p); },
       neighborhoodName: function (id) { var n = D.neighborhoods.filter(function (x) { return x.id === id; })[0]; return n ? n.name : ''; },
