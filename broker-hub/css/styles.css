@@ -458,7 +458,8 @@ body:has(.dock) .toast{bottom:calc(var(--safe-bot) + 124px)}
 .vt.active{background:var(--color-light);color:var(--color-enamel);box-shadow:0 1px 3px var(--color-rule)}
 
 /* מפה */
-.map-wrap{position:relative;border-radius:var(--r-well);overflow:hidden;border:1px solid var(--color-rule)}
+/* isolate: שכבות המפה לא עולות על התפריט והחלונות */
+.map-wrap{position:relative;isolation:isolate;border-radius:var(--r-well);overflow:hidden;border:1px solid var(--color-rule)}
 #mapEl{height:58vh;min-height:340px;width:100%;background:var(--color-well)}
 .map-loading{display:flex;align-items:center;justify-content:center;height:100%;color:var(--color-ink-2);text-align:center;padding:20px}
 .map-top{position:absolute;top:10px;right:10px;z-index:500;display:flex;gap:6px;align-items:center}
