@@ -183,6 +183,11 @@ input,select,textarea{font-family:inherit;font-size:var(--text-md)}
 }
 .act .ico{color:var(--color-enamel)}
 a.act{text-decoration:none;color:inherit}
+.ai-acts{align-items:center;margin:0;padding-bottom:var(--s3);border-bottom:1px solid var(--color-rule)}
+.ai-acts .note{flex:1 0 100%;margin:0}
+.ai-gap{margin-bottom:var(--s3)}
+#aiList .home{border-bottom:0;box-shadow:none}
+#aiSay{scroll-margin-top:72px}
 .act .prop-main small{display:block;font-weight:400}
 .sites{display:flex;align-items:center;gap:var(--s2);margin-bottom:var(--s3)}
 .sites b{flex:1;min-width:0;font-size:var(--text-sm)}
