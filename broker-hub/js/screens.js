@@ -238,6 +238,38 @@
       '</div>';
   }
 
+  /* ---- קישורים לאתרים רשמיים: עסקאות שנמכרו (nadlan.gov.il) ומודעות ביד2 ----
+     רק פותחים את האתר במקום הנכון. לא קוראים ממנו ולא שומרים ממנו כלום. */
+  var NADLAN_NB = { ramot: 65210105, a: 65210106, h: 65210107, v: 65210108, ya: 65210109, b: 65210110, g: 65210111,
+    'neve-menahem': 65210112, d: 65210113, 'neve-noy': 65210115, 'old-city': 65210116, 'neve-zeev': 65210118, t: 65210119,
+    center: 65210120, yehudit: 65210122, 'emek-sara': 65210123, industry: 65210124 };
+  var YAD2 = 'https://www.yad2.co.il/realestate/forsale/south?';
+  var YAD2_RAMOT = YAD2 + 'multiNeighborhood=38%2C991397', YAD2_CITY = YAD2 + 'area=22&city=9000';
+
+  function streetCode(street) {
+    if (!street) return 0;
+    var words = function (v) { return plainName(v).split(' ').sort().join(' '); };
+    var all = D.allStreets(), want = words(street);
+    var hit = all.filter(function (x) { return x.street === street || x.key === street; })[0];
+    if (!hit) {
+      var near = all.filter(function (x) { return words(x.street) === want || words(x.key) === want; });
+      if (near.length === 1) hit = near[0];
+    }
+    return hit ? hit.code : 0;
+  }
+  function siteLinksHTML(nbId, street) {
+    var code = streetCode(street), nb = D.neighborhoods.filter(function (n) { return n.id === nbId; })[0];
+    var city = 'כל באר שבע', gov = 'https://www.nadlan.gov.il/?view=';
+    var deals = code ? [gov + 'street&id=' + (90000000 + code) + '&page=deals', street] :
+      NADLAN_NB[nbId] ? [gov + 'neighborhood&id=' + NADLAN_NB[nbId] + '&page=deals', nb.name] : [gov + 'settlement&id=9000&page=deals', city];
+    var ads = code ? [YAD2_CITY + '&street=' + String(code).padStart(4, '0'), street] : nbId === 'ramot' ? [YAD2_RAMOT, 'רמות'] : [YAD2_CITY, city];
+    function row(icon, label, to) {
+      return '<a class="act" href="' + esc(to[0]) + '" target="_blank" rel="noopener">' + UI.icon(icon) +
+        '<span class="prop-main">' + label + '<small class="muted">' + esc(to[1]) + '</small></span></a>';
+    }
+    return row('chart', 'עסקאות שנמכרו, האתר הממשלתי', deals) + row('search', 'מודעות ביד2', ads);
+  }
+
   function searchBar(id, label, value, btnId, btnLabel) {
     return '<div class="searchbar"><div class="search-in">' + UI.icon('search') +
       '<input id="' + id + '" aria-label="' + label + '" placeholder="' + label + '" autocomplete="off" enterkeyhint="search" value="' + esc(value || '') + '"/></div>' +
@@ -249,6 +281,8 @@
     html += '<div id="newRowBox"></div>';
     html += backupReminderHTML();
     html += searchBar('propSearch', 'רחוב, שכונה, מוכר או טלפון', filter, 'addProp', 'הוספת נכס');
+    html += '<div class="sites"><b>חיפוש ביד2</b><a class="btn sm ghost" href="' + esc(YAD2_RAMOT) + '" target="_blank" rel="noopener">רמות</a>' +
+      '<a class="btn sm ghost" href="' + esc(YAD2_CITY) + '" target="_blank" rel="noopener">כל באר שבע</a></div>';
     html += '<div id="propList"></div>';
     $('#app').innerHTML = html;
 
@@ -553,7 +587,7 @@
 
     body += '<div class="act-list">' +
       '<button class="act" id="pubPropBtn">' + UI.icon('megaphone') + 'יצירת פרסום לנכס</button>' +
-      '<button class="act" id="pricePropBtn">' + UI.icon('chart') + 'השוואת מחיר לנכס</button>' +
+      '<button class="act" id="pricePropBtn">' + UI.icon('chart') + 'השוואת מחיר לנכס</button>' + siteLinksHTML(p.neighborhoodId, p.street) +
       '<button class="act" id="editPropBtn">' + UI.icon('edit') + 'עריכת הנכס</button></div>';
 
     /* החיוג והוואטסאפ נשארים בתחתית החלונית, מתחת לאגודל, גם בזמן גלילה */
@@ -1077,6 +1111,8 @@
       UI.field('גודל (מ״ר)', UI.numInput('prSqm', params.sqm)) +
       '<button class="btn gold" id="runPrice">הפיקי השוואת מחירים</button></div>';
 
+    html += '<div class="card"><b>מה נמכר ומה מוצע עכשיו</b><div class="act-list" id="priceSites"></div>' +
+      '<div class="note">העסקאות פתוחות לכולם, בלי הזדהות. עסקה שמתאימה להשוואה אפשר לרשום בטופס שלמטה.</div></div>';
     html += '<div id="priceResults"></div>';
 
     html += '<div class="card"><b>הוספת עסקה למאגר ההשוואה</b>' +
@@ -1099,6 +1135,12 @@
     $('#app').innerHTML = html;
     UI.bindStreetSelect('pr', params.street || '');
     UI.bindStreetSelect('dl', '');
+    function drawSites() { $('#priceSites').innerHTML = siteLinksHTML(UI.val('prNeighborhood'), UI.val('prStreet')); }
+    ['change', 'input'].forEach(function (ev) {
+      $('#prNeighborhood').addEventListener(ev, drawSites);
+      $('#prStreet').addEventListener(ev, drawSites);
+    });
+    drawSites();
 
     function runReport() {
       var q = {
@@ -1729,7 +1771,8 @@
       UI.field('מספר קומות', UI.textInput('siFloors', saved.floors)) + '</div>';
     body += UI.field('סוגי דירות נפוצים', UI.textInput('siAptTypes', saved.aptTypes, 'למשל: 4-5 חדרים, פנטהאוזים'));
     body += UI.field('הערות מקצועיות', UI.textArea('siNotes', saved.notes, 'ביקוש, בעיות ידועות, ועדי בית, תחזוקה…'));
-    body += '<button class="btn gold" id="saveStreetBtn">שמירה</button>';
+    body += '<button class="btn gold" id="saveStreetBtn">שמירה</button>' +
+      '<div class="act-list">' + siteLinksHTML(nbId, streetName) + '</div>';
 
     UI.openModal(streetName + ', ' + nbName, body);
     document.getElementById('saveStreetBtn').addEventListener('click', function () {

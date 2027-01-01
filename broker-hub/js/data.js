@@ -29,7 +29,7 @@
       return {
         id: n.id, name: n.name, city: 'באר שבע',
         desc: n.id === 'ramot' ? 'שכונת רמות — מהשכונות המבוקשות בצפון-מזרח באר שבע. שילוב של בנייה רוויה, קוטג׳ים וצמודי קרקע.' : '',
-        streets: n.streets.map(function (x) { var s = st(x[0]); s.key = x[1] || x[0]; return s; })
+        streets: n.streets.map(function (x) { var s = st(x[0]); s.key = x[1] || x[0]; s.code = x[2] || 0; return s; })
       };
     }),
 
@@ -91,7 +91,7 @@
       var out = [];
       this.neighborhoods.forEach(function (n) {
         n.streets.forEach(function (s) {
-          out.push({ neighborhood: n.name, neighborhoodId: n.id, street: s.name, key: s.key });
+          out.push({ neighborhood: n.name, neighborhoodId: n.id, street: s.name, key: s.key, code: s.code });
         });
       });
       return (this.flat = out);
