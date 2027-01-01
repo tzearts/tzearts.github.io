@@ -267,7 +267,8 @@
         out = Store.state.properties.length
           ? '<div class="empty"><h3>לא נמצאו נכסים</h3><p>נסי חיפוש אחר.</p></div>'
           : '<div class="empty"><h3>אין עדיין נכסים</h3><p>הוסיפי נכס ראשון — או הדביקי טקסט של מודעה וקבלי ניתוח אוטומטי.</p>' +
-            '<button class="btn gold" id="emptyAddProp">הוספת הנכס הראשון</button></div>';
+            '<button class="btn gold" id="emptyAddProp">הוספת הנכס הראשון</button>' +
+            '<a class="btn ghost" href="guide.html">איך משתמשים? למדריך</a></div>';
       } else {
         props.forEach(function (p) { out += propCard(p); });
       }
@@ -349,15 +350,20 @@
     m = text.match(/https?:\/\/\S+/);
     if (m) out.link = m[0];
 
-    /* זיהוי רחוב מהמאגר */
-    var streets = D.allStreets();
-    for (var s = 0; s < streets.length; s++) {
-      if (text.indexOf(streets[s].street) !== -1) {
-        out.street = streets[s].street;
-        out.neighborhoodId = streets[s].neighborhoodId;
-        break;
-      }
-    }
+    /* זיהוי רחוב מהמאגר. שם קצר (תמר, רימון) נחשב רק עם מספר בית או המילה רחוב */
+    var best = 0, flat = text.replace(/"/g, '״').replace(/'/g, '׳');
+    D.allStreets().forEach(function (x) {
+      var name = x.street.replace(/ ?\([^)]*\)/g, ''), bare = name.replace(/^(שדרות|דרך|משעול|סמטת) /, '');
+      var at = flat.indexOf(bare);
+      if (at === -1) return;
+      var before = flat.slice(Math.max(0, at - 8), at), after = flat.slice(at + bare.length);
+      if (/[א-ת]$/.test(before) && !/(^|[^א-ת])[בלמ]$/.test(before)) return;
+      if (/^[א-ת]/.test(after)) return;
+      var sure = /^ \d{1,3}(?!\d|[.,]\d| ?(?:חד|מ״ר|מטר|₪))/.test(after) || /(רחוב|רח׳|שד׳|שדרות) $/.test(before);
+      if (!sure && bare.length < 7) return;
+      var score = bare.length + (sure ? 100 : 0) + (x.neighborhoodId === 'ramot' ? 5 : 0);
+      if (score > best) { best = score; out.street = x.street; out.neighborhoodId = x.neighborhoodId; out.streetIn = bare; }
+    });
     var feats = [];
     if (/מעלית/.test(text)) feats.push('elevator');
     if (/חני(ה|יה)/.test(text)) feats.push('parking');
@@ -1616,6 +1622,7 @@
 
     /* הגיבוי ראשון — חשוב מדי בשביל תחתית העמוד */
     var lastBackup = Store.metaGet('lastBackup');
+    html += '<div class="card"><div class="card-row"><b>איך משתמשים באפליקציה</b><a class="btn sm ghost" href="guide.html">למדריך</a></div></div>';
     html += '<div class="card"><div class="card-row"><b>התראות על בתים חדשים</b><button class="btn sm ghost" id="yad2Btn">הגדרה</button></div>' +
       '<div class="note">' + esc(window.Alerts ? window.Alerts.status() : '') + '</div></div>';
     html += '<div class="card"><b>גיבוי ושחזור</b>' +
@@ -1630,14 +1637,13 @@
       '</div>' +
       '<input type="file" id="importFile" accept=".json,application/json" style="display:none"/></div>';
 
-    D.neighborhoods.forEach(function (nb) {
-      html += '<div class="card"><div class="card-row"><div class="prop-main">' +
-        '<p class="prop-title">' + esc(nb.name) + '</p>' +
-        '<p class="prop-sub">' + nb.streets.length + ' רחובות במאגר</p></div></div>' +
-        '<div class="note">' + esc(nb.desc) + '</div>' +
-        '<div style="height:8px"></div>' +
-        '<button class="btn ghost" data-nb="' + nb.id + '">פתחי רשימת רחובות</button></div>';
-    });
+    html += '<div class="card"><p class="prop-title">רמות</p><p class="prop-sub">' + D.neighborhoods[0].streets.length + ' רחובות במאגר</p>' +
+      '<div class="note">' + esc(D.neighborhoods[0].desc) + '</div><div style="height:8px"></div>' +
+      '<button class="btn ghost" data-nb="ramot">פתחי רשימת רחובות</button></div>' +
+      '<div class="section-head sub"><h3>שאר באר שבע</h3></div><div class="act-list">' +
+      D.neighborhoods.slice(1).map(function (nb) {
+        return '<button class="act" data-nb="' + nb.id + '"><span class="prop-main">' + esc(nb.name) + '</span><small class="muted">' + nb.streets.length + ' רחובות</small></button>';
+      }).join('') + '</div>';
 
     $('#app').innerHTML = html;
 
@@ -1686,7 +1692,7 @@
     var nb = D.neighborhoods.filter(function (n) { return n.id === nbId; })[0];
     if (!nb) return;
     var body = searchBar('stSearch', 'שם הרחוב') + '<div id="stList"></div>';
-    UI.openModal(nb.name + ' — רחובות', body);
+    UI.openModal('רחובות, ' + nb.name, body);
 
     function draw(filter) {
       var out = '';
@@ -1803,7 +1809,7 @@
     document.head.appendChild(el);
   }
   function plainName(v) {
-    return String(v || '').replace(/["״'׳`.,]/g, '').replace(/[-–]/g, ' ').replace(/(^| )(רחוב|רח|שדרות|שד)(?= )/g, ' ').replace(/ +/g, ' ').trim();
+    return String(v || '').replace(/["״'׳`.,]/g, '').replace(/[-–]/g, ' ').replace(/(^| )(רחוב|רח|שדרות|שד|דר|פרופ|פרופסור|הרב|אלוף|עוד)(?= )/g, ' ').replace(/ +/g, ' ').trim();
   }
   function b7() {
     if (b7Index || !window.B7) return b7Index;
@@ -1822,7 +1828,8 @@
     var x = b7();
     if (!x) return null;
     if (x.found[street] === undefined) {
-      x.found[street] = x.byName[window.B7.alias[street]] || x.byName[street] || x.byWords[plainName(street).split(' ').sort().join(' ')] || null;
+      var mine = D.allStreets().filter(function (y) { return y.street === street; })[0];
+      x.found[street] = x.byName[mine && mine.key] || x.byName[street] || x.byWords[plainName(street).split(' ').sort().join(' ')] || null;
     }
     return x.found[street];
   }
@@ -1880,11 +1887,11 @@
   }
   /* לאיזה רחוב ברשימה שלה שייך הרחוב הרשמי; אחרת נשמר תחת "רחובות נוספים" */
   function homeOfStreet(off) {
-    for (var i = 0; i < D.neighborhoods.length; i++) {
-      var nb = D.neighborhoods[i], mine = streetsOf(nb.id);
-      for (var k = 0; k < mine.length; k++) if (officialStreet(mine[k]) === off) return { nbId: nb.id, street: mine[k] };
+    if (!b7Index.home) {
+      b7Index.home = {};
+      D.allStreets().forEach(function (y) { b7Index.home[y.key] = { nbId: y.neighborhoodId, street: y.street }; });
     }
-    return { nbId: 'city', street: off.name };
+    return b7Index.home[off.name] || { nbId: 'city', street: off.name };
   }
   function findStreets(text) {
     var want = plainName(text).split(' ').filter(Boolean), out = [], seen = {};
@@ -1896,12 +1903,12 @@
     }
     D.neighborhoods.forEach(function (nb) {
       streetsOf(nb.id).forEach(function (st) {
-        var w = plainName(st).split(' ');
+        var w = plainName(st.replace(/[()]/g, ' ')).split(' ');
         if (fits(w)) put({ nbId: nb.id, street: st }, officialStreet(st), w);
       });
     });
     (b7() ? b7Index.list : []).forEach(function (off) { if (fits(off.words)) put(homeOfStreet(off), off, off.words); });
-    return out.sort(function (a, b) { return a.exact - b.exact; });
+    return out.sort(function (a, b) { return a.exact - b.exact; }); /* רמות ראשונה, כי היא ראשונה ברשימת השכונות */
   }
 
   function addressBoxHTML() {
@@ -2184,13 +2191,15 @@
     }
 
     /* סיכום כללי */
-    var totalDone = 0, totalAll = 0;
     var nbBlocks = '';
-    /* רחובות שסומנו לפי כתובת ואינם ברשימות שלה */
+    var openNow = {};
+    document.querySelectorAll('#distBody details[open]').forEach(function (el) { openNow[el.getAttribute('data-nbx')] = 1; });
+    var ramotDone = 0, ramotAll = 0, restDone = 0;
+    /* רחובות שסומנו לפי כתובת ואינם ברשימות */
     var others = Object.keys(Store.state.dist).filter(function (k) {
       return k.indexOf(round.id + '|city|') === 0 && Object.keys(Store.state.dist[k]).length;
     }).map(function (k) { return k.split('|').slice(2).join('|'); });
-    (others.length ? [{ id: 'city', name: 'רחובות נוספים' }] : []).concat(D.neighborhoods).forEach(function (nb) {
+    D.neighborhoods.concat(others.length ? [{ id: 'city', name: 'רחובות נוספים' }] : []).forEach(function (nb) {
       var streets = nb.id === 'city' ? others : streetsOf(nb.id);
       var nbDone = 0, nbAll = 0, rows = '';
       streets.forEach(function (st) {
@@ -2203,23 +2212,25 @@
           '<div class="match-bar ' + cls + '" style="margin-top:5px"><i style="width:' + pct + '%"></i></div></div>' +
           '<span class="street-count' + (pct === 100 ? ' done' : '') + '">' + pr.done + '/' + pr.total + '</span></div>';
       });
-      totalDone += nbDone; totalAll += nbAll;
-      var nbPct = nbAll ? Math.round(100 * nbDone / nbAll) : 0;
-      nbBlocks += '<div class="card"><div class="card-row"><div class="prop-main">' +
-        '<p class="prop-title">' + esc(nb.name) + '</p>' +
-        '<p class="prop-sub">' + streets.length + ' רחובות, ' + nbDone + ' מתוך ' + nbAll + ' בניינים</p></div>' +
-        '<span class="badge ' + (nbPct === 100 ? 'available' : nbPct > 0 ? 'negotiation' : 'none') + '">' + nbPct + '%</span></div>' +
-        '<div class="street-list">' + rows + '</div>' +
-        '<div style="height:8px"></div>' +
-        (nb.id === 'city' ? '' : '<button class="btn sm ghost" data-addst="' + esc(nb.id) + '">הוספת רחוב לשכונה</button>') + '</div>';
+      if (nb.id === 'ramot') { ramotDone = nbDone; ramotAll = nbAll; } else restDone += nbDone;
+      var add = nb.id === 'city' ? '' : '<button class="btn sm ghost" data-addst="' + esc(nb.id) + '">הוספת רחוב לשכונה</button>';
+      var sub = streets.length + ' רחובות, ' + nbDone.toLocaleString('he-IL') + ' מתוך ' + nbAll.toLocaleString('he-IL') + ' בתים';
+      if (nb.id === 'ramot') {
+        nbBlocks += '<div class="card"><p class="prop-title">' + esc(nb.name) + '</p><p class="prop-sub">' + sub + '</p>' +
+          '<div class="street-list">' + rows + '</div><div style="height:8px"></div>' + add + '</div>' +
+          '<div class="section-head sub"><h3>שאר באר שבע</h3></div>';
+      } else {
+        nbBlocks += '<details class="nbx" data-nbx="' + esc(nb.id) + '"' + (openNow[nb.id] ? ' open' : '') + '><summary><span><b>' + esc(nb.name) + '</b><small>' + sub + '</small></span>' +
+          (nbDone ? '<span class="street-count done">' + nbDone + '</span>' : '') + '</summary><div class="street-list">' + rows + '</div>' + add + '</details>';
+      }
     });
 
-    var pct = totalAll ? Math.round(100 * totalDone / totalAll) : 0;
+    var pct = ramotAll ? Math.round(100 * ramotDone / ramotAll) : 0;
     var head = html;
-    html = '<div class="result"><h3>' + esc(round.name) + '</h3>' +
-      '<div class="big">' + totalDone + ' <span class="of">מתוך ' + totalAll + ' בניינים</span></div>' +
+    html = '<div class="result"><h3>' + esc(round.name) + ', רמות</h3>' +
+      '<div class="big">' + ramotDone.toLocaleString('he-IL') + ' <span class="of">מתוך ' + ramotAll.toLocaleString('he-IL') + ' בתים</span></div>' +
       '<div class="match-bar hi" style="margin-top:10px"><i style="width:' + pct + '%"></i></div>' +
-      '<div class="note">' + pct + '% הושלמו. התחיל ' + esc(fmtDate(round.startedAt)) + '</div>' +
+      '<div class="note">' + pct + '% הושלמו. התחיל ' + esc(fmtDate(round.startedAt)) + (restDone ? '. ועוד ' + restDone + ' בשאר באר שבע' : '') + '</div>' +
       '</div>';
 
     html += '<div class="copybar" style="margin-bottom:12px">' +
@@ -2287,7 +2298,7 @@
       document.getElementById('bldGrid').innerHTML = out ||
         '<div class="note">לא הוגדרו מספרי בניינים. הקישי על "מספרי הבניינים".</div>';
       document.getElementById('stProgress').textContent =
-        'חולקו ' + done + ' מתוך ' + all.length + ' בניינים ברחוב. הקישי על מספר כדי לסמן.';
+        'חולקו ' + done + ' מתוך ' + all.length + ' בתים ברחוב. הקישי על מספר כדי לסמן.';
       document.querySelectorAll('#bldGrid .bld').forEach(function (btn) {
         btn.addEventListener('click', function () {
           var b = this.getAttribute('data-b');
@@ -2433,7 +2444,10 @@
     var body = '<div class="note">רחובות שעדיין לא הושלמו בסבב הנוכחי.</div>';
     var any = false;
     D.neighborhoods.forEach(function (nb) {
-      var rows = '';
+      var rows = '', begun = nb.id === 'ramot' || Object.keys(Store.state.dist).some(function (k) {
+        return k.indexOf(round.id + '|' + nb.id + '|') === 0 && Object.keys(Store.state.dist[k]).length;
+      });
+      if (!begun) return;
       streetsOf(nb.id).forEach(function (st) {
         var pr = streetProgress(round.id, nb.id, st);
         if (pr.total && pr.done >= pr.total) return;
@@ -2447,6 +2461,29 @@
     if (!any) body += '<div class="empty"><h3>סיימת הכל!</h3><p>כל הרחובות בסבב הזה חולקו.</p></div>';
     UI.openModal('מה נשאר', body);
   }
+
+  /* עד גרסה 1.7 היו רק "רמות" ו"רמות הרכס". מעבירים נתונים שמורים לשכונה הנכונה, בלי למחוק כלום */
+  (function moveOldStreets() {
+    var changed = false, at = {};
+    D.allStreets().forEach(function (y) { at[plainName(y.street.replace(/ ?\([^)]*\)/g, '')).split(' ').sort().join(' ')] = y; });
+    function real(street) { return at[plainName(street).split(' ').sort().join(' ')] || null; }
+    Store.state.clients.forEach(function (c) { if (c.prefNeighborhood === 'ramot-rechs') { c.prefNeighborhood = 'ramot'; changed = true; } });
+    Store.state.properties.concat(Store.state.deals).forEach(function (p) {
+      if (p.neighborhoodId === 'ramot-rechs') { var r = real(p.street); p.neighborhoodId = r ? r.neighborhoodId : 'ramot'; if (r) p.neighborhoodName = r.neighborhood; changed = true; }
+    });
+    ['dist', 'streetPlan', 'buildingNotes'].forEach(function (box) {
+      Object.keys(Store.state[box]).forEach(function (k) {
+        var parts = k.split('|'), street = parts.pop(), nb = parts.pop();
+        if (nb !== 'ramot' && nb !== 'ramot-rechs' && nb !== 'city') return;
+        var r = real(street), own = (Store.state.customStreets[nb] || []).indexOf(street) !== -1;
+        if (own || (r && r.neighborhoodId === nb && r.street === street) || (!r && nb === 'city')) return;
+        var to = parts.concat(r ? [r.neighborhoodId, r.street] : ['city', street]).join('|');
+        if (Store.state[box][to] && Object.keys(Store.state[box][to]).length) return;
+        Store.state[box][to] = Store.state[box][k]; delete Store.state[box][k]; changed = true;
+      });
+    });
+    if (changed) Store.save();
+  })();
 
   window.Screens = {
     properties: renderProperties,

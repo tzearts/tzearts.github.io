@@ -30,7 +30,8 @@
     var text = String(item.text || '').slice(0, 4000), p = tools.parseListing(text), m;
     p.link = siteLink(item.link) || siteLink(p.link);
     if (p.street) {
-      m = text.slice(text.indexOf(p.street) + p.street.length).match(/^\s+(\d{1,3}[א-ת]?)(?![\d.,]|\s*(?:חד|מ"ר|מ״ר))/);
+      var t2 = text.replace(/"/g, '״').replace(/'/g, '׳');
+      m = t2.slice(t2.indexOf(p.streetIn) + p.streetIn.length).match(/^\s+(\d{1,3}[א-ת]?)(?!\d|[.,]\d|\s*(?:חד|מ״ר))/);
       if (m) p.houseNum = m[1];
     } else {
       text.split('\n').some(function (line) {
