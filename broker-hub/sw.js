@@ -2,13 +2,26 @@
    קוד ותצוגה: cache קודם ורענון ברקע (stale-while-revalidate) — פתיחה מהירה
    גם בלי קליטה, ועדכונים מגיעים בפתיחה הבאה. אייקונים: cache בלבד.
    חשוב: להעלות את מספר הגרסה בכל שינוי בקבצים! */
-var CACHE = 'broker-hub-v1.7.2';
+var CACHE = 'broker-hub-v1.8.0';
 var ASSETS = [
   './',
   './index.html',
+  './guide.html',
+  './guide/homes.webp',
+  './guide/paste.webp',
+  './guide/open.webp',
+  './guide/client.webp',
+  './guide/match.webp',
+  './guide/map.webp',
+  './guide/sat.webp',
+  './guide/list.webp',
+  './guide/new.webp',
+  './guide/publish.webp',
+  './guide/backup.webp',
   './manifest.json',
   './css/styles.css',
   './js/store.js',
+  './js/streets.js',
   './js/data.js',
   './js/ui.js',
   './js/screens.js',
@@ -48,7 +61,8 @@ self.addEventListener('fetch', function (e) {
   var url = new URL(e.request.url);
   if (url.origin !== self.location.origin) return;
 
-  var isNav = e.request.mode === 'navigate';
+  /* רק דף האפליקציה עצמו; למדריך יש דף משלו */
+  var isNav = e.request.mode === 'navigate' && !/guide\.html$/.test(url.pathname);
   var isCode = /\.(html|css|js)$/.test(url.pathname);
 
   if (isNav || isCode) {

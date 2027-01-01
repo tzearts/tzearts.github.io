@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#005887">
+<title>Broker Hub: המדריך</title>
+<meta name="description" content="איך משתמשים באפליקציה, צעד אחרי צעד, עם תמונות.">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+:root{--paper:#fafaf7;--ink:#0d1c29;--ink2:#394b5c;--rule:#d3dbe0;--sign:#005887;--soft:#dff0f9;--amber:#faecd0;--s:16px}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;overflow-x:clip}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 -apple-system,system-ui,"Segoe UI","Noto Sans Hebrew",Arial,sans-serif;padding:0 var(--s) calc(env(safe-area-inset-bottom) + 40px)}
+body>*{max-width:920px;margin-inline:auto}h1,h2,p,ol,ul{margin:0}b{font-weight:700}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 14px) 0 14px}
+.sign{position:relative;background:var(--sign);color:#fff;border-radius:8px;font-weight:700;display:inline-grid;place-items:center}
+.sign::before{content:'';position:absolute;inset:3px;border:1.5px solid;border-radius:5px;pointer-events:none}
+.brand{height:36px;padding:0 14px}
+a{color:var(--sign);text-underline-offset:3px}a:focus-visible,summary:focus-visible{outline:3px solid var(--sign);outline-offset:3px}
+.go{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+h1{font-size:34px;line-height:1.15;letter-spacing:-.01em;padding-top:12px;text-wrap:balance}
+.lead{color:var(--ink2);padding:8px 0 20px}
+nav ol{list-style:none;padding:0;border-top:2px solid var(--ink)}
+nav li{border-bottom:1px solid var(--rule)}nav a{display:flex;align-items:center;gap:14px;min-height:52px;color:var(--ink);text-decoration:none;font-weight:600}
+nav span{color:var(--sign);font-weight:700;min-width:20px}
+section{padding:44px 0 4px;scroll-margin-top:0}
+.h{display:flex;align-items:center;gap:14px;margin-bottom:12px}.h .sign{width:52px;height:52px;font-size:24px;flex:none}
+h2{font-size:25px;line-height:1.2}
+section>p{max-width:60ch}
+.steps{list-style:none;padding:0;margin-top:10px;max-width:62ch}
+.steps li{padding:11px 0;border-bottom:1px solid var(--rule)}
+.note{background:var(--soft);border-radius:12px;padding:12px 16px;margin-top:16px}
+#install .note,#backup .note{background:var(--amber)}
+.pics{display:flex;flex-wrap:wrap;gap:18px;margin-top:20px}
+.pics img{display:block;width:min(300px,100%);height:auto;border:1px solid var(--rule);border-radius:18px;background:#fff}
+details{border-bottom:1px solid var(--rule)}summary{min-height:52px;display:flex;align-items:center;font-weight:600;cursor:pointer}details p{padding:0 0 14px;color:var(--ink2);max-width:62ch}
+.end{display:block;text-align:center;margin-top:36px;background:var(--sign);color:#fff;border-radius:12px;padding:15px;font-weight:600;text-decoration:none;font-size:18px}
+.src{color:var(--ink2);font-size:14px;margin-top:22px}
+@media print{.top a,.end,nav{display:none}section{break-inside:avoid;padding-top:22px}.pics img{width:190px}details p{display:block}body{font-size:13px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="top"><span class="sign brand">Broker Hub</span><a class="go" href="./">לאפליקציה</a></header>
+<h1>איך משתמשים באפליקציה</h1>
+<p class="lead">קצר ועם תמונות. השמות, הטלפונים והמחירים בתמונות הם דוגמה.</p>
+<nav aria-label="תוכן"><ol><li><a href="#install"><span>1</span>מתקינים באייפון</a></li><li><a href="#homes"><span>2</span>הנכסים שלי</a></li><li><a href="#paste"><span>3</span>מוסיפים נכס ממודעה</a></li><li><a href="#open"><span>4</span>מתקשרים למוכר</a></li><li><a href="#match"><span>5</span>מוצאים דירה ללקוח</a></li><li><a href="#round"><span>6</span>חלוקה מדלת לדלת</a></li><li><a href="#new"><span>7</span>בית חדש קופץ על המסך</a></li><li><a href="#publish"><span>8</span>פרסום ומחירים</a></li><li><a href="#backup"><span>9</span>גיבוי, פעם בשבוע</a></li><li><a href="#help"><span>?</span>שאלות ותקלות</a></li></ol></nav>
+<main>
+<section id="install"><div class="h"><span class="sign" aria-hidden="true">1</span><h2>מתקינים באייפון</h2></div><p>פעם אחת, לפני שמוסיפים נתונים.</p><ol class="steps"><li>פותחים את הקישור ב־<b>Safari</b>. אם נפתח בתוך וואטסאפ, בוחרים "פתיחה ב־Safari".</li><li>לוחצים על כפתור <b>השיתוף</b>, ואז <b>הוסף למסך הבית</b>.</li><li>מעכשיו נכנסים רק מהאייקון החדש.</li></ol><p class="note">מה שנכתב ב־Safari לא עובר לאייקון. לכן קודם מתקינים, ורק אז מוסיפים נכסים ולקוחות.</p></section>
+<section id="homes"><div class="h"><span class="sign" aria-hidden="true">2</span><h2>הנכסים שלי</h2></div><p>לכל נכס יש שלט עם מספר הבית, והמצב כתוב עליו: זמין, חדש, במשא ומתן או נמכר.</p><ol class="steps"><li><b>מחפשים</b> לפי רחוב, שכונה, שם המוכר או טלפון.</li><li><b>מוסיפים</b> בכפתור הפלוס.</li><li><b>פותחים</b> נכס בלחיצה עליו.</li></ol><div class="pics"><img src="guide/homes.webp" width="600" height="1160" loading="lazy" alt="רשימת הנכסים עם שלט מספר לכל בית"></div></section>
+<section id="paste"><div class="h"><span class="sign" aria-hidden="true">3</span><h2>מוסיפים נכס ממודעה</h2></div><p>לא צריך להקליד הכול.</p><ol class="steps"><li>מעתיקים את הטקסט של המודעה.</li><li>לוחצים על הפלוס ויורדים עד <b>ניתוח מודעה אוטומטי</b>.</li><li>מדביקים ולוחצים <b>נתחי את המודעה</b>.</li><li>בודקים שהפרטים נכונים, ולוחצים <b>שמירת נכס</b>.</li></ol><div class="pics"><img src="guide/paste.webp" width="600" height="1160" loading="lazy" alt="הדבקת טקסט של מודעה בטופס נכס חדש"></div></section>
+<section id="open"><div class="h"><span class="sign" aria-hidden="true">4</span><h2>מתקשרים למוכר</h2></div><p>בכל נכס פתוח, <b>חיוג</b> ו<b>וואטסאפ</b> תמיד בתחתית המסך.</p><ol class="steps"><li>למטה יותר: יצירת פרסום, השוואת מחיר ועריכת הנכס.</li><li>כדי לשנות מצב, למשל ל"נמכר", לוחצים על <b>עריכת הנכס</b>.</li></ol><div class="pics"><img src="guide/open.webp" width="600" height="1160" loading="lazy" alt="נכס פתוח עם כפתורי חיוג ווואטסאפ"></div></section>
+<section id="match"><div class="h"><span class="sign" aria-hidden="true">5</span><h2>מוצאים דירה ללקוח</h2></div><ol class="steps"><li>במסך <b>לקוחות</b> מוסיפים לקוח: חדרים, תקציב, שכונה ומה חובה.</li><li>בכרטיס שלו לוחצים <b>מצאי דירות מתאימות</b>.</li><li>לכל דירה כתוב כמה היא מתאימה, למה כן ולמה לא.</li><li>הכפתור הירוק פותח וואטסאפ עם הודעה מוכנה ללקוח. היא נשלחת רק כשלוחצים שליחה.</li></ol><p class="note">בכרטיס הלקוח אפשר גם לרשום משימה עם תאריך, והיא תופיע בראש מסך הלקוחות.</p><div class="pics"><img src="guide/client.webp" width="600" height="1160" loading="lazy" alt="כרטיס לקוח עם הדרישות שלו"><img src="guide/match.webp" width="600" height="1160" loading="lazy" alt="דירות מתאימות עם אחוז התאמה והסבר"></div></section>
+<section id="round"><div class="h"><span class="sign" aria-hidden="true">6</span><h2>חלוקה מדלת לדלת</h2></div><ol class="steps"><li>במסך <b>חלוקה</b> לוחצים <b>פתיחת סבב חלוקה</b>. סבב הוא יציאה אחת לשטח.</li><li>כותבים כתובת, למשל <b>הר רמון 12</b>, ולוחצים <b>בוצע</b>. הבית נצבע בירוק.</li><li>הרחוב נשאר כתוב. לבית הבא כותבים רק את המספר.</li><li>טעות? לוחצים <b>ביטול</b>, או על המספר הירוק במפה.</li><li><b>חילקתי כאן</b> מסמן את המקום שבו עומדים עכשיו.</li><li><b>מה נשאר</b> מראה את הרחובות שעוד לא הסתיימו.</li></ol><p class="note">רמות מופיעה ראשונה, עם כל הרחובות והבתים לפי רשימת העירייה. שאר שכונות באר שבע נמצאות מתחתיה ונפתחות בלחיצה.</p><div class="pics"><img src="guide/map.webp" width="600" height="1160" loading="lazy" alt="מפה עם בתים שנצבעו בירוק"><img src="guide/sat.webp" width="600" height="1160" loading="lazy" alt="אותם בתים בצילום לוויין"><img src="guide/list.webp" width="600" height="1160" loading="lazy" alt="רשימת הרחובות ברמות"></div></section>
+<section id="new"><div class="h"><span class="sign" aria-hidden="true">7</span><h2>בית חדש קופץ על המסך</h2></div><p>כשמתפרסם בית חדש, האפליקציה מראה כתובת, גודל, חדרים, קומה, מחיר, ולאילו לקוחות הוא יכול להתאים.</p><ol class="steps"><li><b>למודעה</b> פותח אותה באתר.</li><li><b>הוספה לנכסים</b> ממלא טופס עם כל הפרטים.</li></ol><p class="note">ההתראות עדיין כבויות. צריך לחבר אותן פעם אחת למיילים של יד2 ושל אתרים דומים. הן קופצות רק כשהאפליקציה פתוחה. בינתיים אפשר לראות דוגמה: שכונות, התראות על בתים חדשים, הגדרה, דוגמה.</p><div class="pics"><img src="guide/new.webp" width="600" height="1160" loading="lazy" alt="הודעה על בית חדש עם כל הפרטים"></div></section>
+<section id="publish"><div class="h"><span class="sign" aria-hidden="true">8</span><h2>פרסום ומחירים</h2></div><ol class="steps"><li><b>פרסום:</b> בוחרים נכס, סגנון ורשת, ולוחצים <b>צרי פרסום</b>. הטקסט מוכן להעתקה.</li><li><b>מחירים:</b> מוסיפים עסקאות שנסגרו באזור, ומקבלים השוואת מחירים. ככל שיש יותר עסקאות, היא מדויקת יותר.</li></ol><div class="pics"><img src="guide/publish.webp" width="600" height="1160" loading="lazy" alt="מסך יצירת פרסום"></div></section>
+<section id="backup"><div class="h"><span class="sign" aria-hidden="true">9</span><h2>גיבוי, פעם בשבוע</h2></div><p>כל הנכסים והלקוחות שמורים רק בטלפון. אם מוחקים את האפליקציה או מחליפים טלפון בלי גיבוי, הם נמחקים.</p><ol class="steps"><li>לוחצים על סמל ההורדה למעלה, או על המסך <b>שכונות</b>.</li><li>לוחצים <b>שליחת גיבוי</b> ושולחים לעצמך בוואטסאפ או במייל.</li><li>בטלפון חדש: מתקינים, נכנסים לשכונות ולוחצים <b>שחזור מקובץ</b>.</li></ol><p class="note">בקובץ הגיבוי יש שמות וטלפונים של לקוחות. לא שולחים אותו לאף אחד אחר.</p><div class="pics"><img src="guide/backup.webp" width="600" height="1160" loading="lazy" alt="כפתורי הגיבוי במסך שכונות"></div></section>
+<section id="help"><div class="h"><span class="sign" aria-hidden="true">?</span><h2>שאלות ותקלות</h2></div><details><summary>המפה לא יודעת איפה אני</summary><p>באייפון: הגדרות, פרטיות ואבטחה, שירותי מיקום, "אתרי Safari", ולבחור "בעת שימוש". אחר כך לפתוח שוב את המפה.</p></details><details><summary>המפה ריקה</summary><p>המפה צריכה אינטרנט. סימון לפי כתובת ברשימה עובד גם בלי.</p></details><details><summary>כתוב "אין ברשימת העירייה מספר כזה"</summary><p>כדאי לבדוק את המספר. אם הבית באמת קיים, לוחצים "לסמן בכל זאת".</p></details><details><summary>מופיעה הודעה "גרסה חדשה זמינה"</summary><p>לוחצים עליה. הנתונים נשארים.</p></details><details><summary>מי רואה את הנתונים שלי?</summary><p>אף אחד. מי שפותח את הקישור רואה אפליקציה ריקה. הנתונים נמצאים רק בטלפון שלך.</p></details></section>
+</main>
+<a class="end" href="./">פתיחת האפליקציה</a>
+<p class="src">כתובות ורחובות: עיריית באר שבע (data.gov.il). מפה וצורות הבניינים: © OpenStreetMap contributors. צילום לוויין: Esri, Maxar, Earthstar Geographics.</p>
+</body>
+</html>
