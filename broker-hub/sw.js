@@ -2,7 +2,7 @@
    קוד ותצוגה: cache קודם ורענון ברקע (stale-while-revalidate) — פתיחה מהירה
    גם בלי קליטה, ועדכונים מגיעים בפתיחה הבאה. אייקונים: cache בלבד.
    חשוב: להעלות את מספר הגרסה בכל שינוי בקבצים! */
-var CACHE = 'broker-hub-v1.9.0';
+var CACHE = 'broker-hub-v1.10.0';
 var ASSETS = [
   './',
   './index.html',
@@ -13,6 +13,8 @@ var ASSETS = [
   './guide/prices.webp',
   './guide/client.webp',
   './guide/match.webp',
+  './guide/ai-ask.webp',
+  './guide/ai-list.webp',
   './guide/map.webp',
   './guide/sat.webp',
   './guide/list.webp',
@@ -29,6 +31,7 @@ var ASSETS = [
   './js/app.js',
   './js/b7.js',
   './js/alerts.js',
+  './js/finder.js',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './vendor/leaflet.js',
