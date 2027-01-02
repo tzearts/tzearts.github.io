@@ -245,6 +245,64 @@
     center: 65210120, yehudit: 65210122, 'emek-sara': 65210123, industry: 65210124 };
   var YAD2 = 'https://www.yad2.co.il/realestate/forsale/south?';
   var YAD2_RAMOT = YAD2 + 'multiNeighborhood=38%2C991397', YAD2_CITY = YAD2 + 'area=22&city=9000';
+  /* מספרי השכונות ביד2 (נבדקו באתר 01.2027). לאזור התעשייה אין שם שכונה */
+  var YAD2_NB = { ramot: [38, 991397], 'ramot-hitech': [38, 991397], a: [42], b: [39], g: [1344], d: [1346], h: [40], v: [37], t: [991399], ya: [36],
+    ganim: [20060013], 'neve-zeev': [322], 'neve-menahem': [35], 'neve-noy': [45], kalaniyot: [2002002], sigaliyot: [991438], park: [991465],
+    'old-city': [44], center: [41], yehudit: [440], 'emek-sara': [430] };
+  var YAD2_FEAT = { elevator: 'elevator', parking: 'parking', mamad: 'shelter', balcony: 'balcony', renovated: 'renovated', storage: 'warehouse' };
+  var YAD2_WORD = { garden: 'גינה', view: 'נוף' }; /* אין להם סימון ביד2, מחפשים את המילה במודעה */
+  var YAD2_MAX = 5; /* יותר מ-5 אזורים: יד2 מתעלם מהסינון ומציג את כל הדרום, לכן מחלקים לכמה קישורים */
+
+  /* השכונות שלקוח רוצה. לקוחות מגרסאות קודמות שמורים עם שכונה אחת */
+  function nbsOf(c) { return Array.isArray(c.prefNeighborhoods) ? c.prefNeighborhoods : c.prefNeighborhood ? [c.prefNeighborhood] : []; }
+  function nbName(id) { var n = D.neighborhoods.filter(function (x) { return x.id === id; })[0]; return n ? n.name : ''; }
+  function nbNames(ids) { return ids.map(nbName).filter(Boolean).join(', '); }
+
+  /* דרישות → קישורים מסוננים ביד2: links = [{url, names}], noSite = שכונות שאין ביד2, words = מאפיינים שמחפשים כמילה */
+  function yad2Links(c) {
+    var groups = [], noSite = [], words = (c.features || []).map(function (f) { return YAD2_WORD[f]; }).filter(Boolean);
+    (c.neighborhoodIds || []).forEach(function (id) {
+      var codes = YAD2_NB[id], last = groups[groups.length - 1];
+      if (!codes) { noSite.push(id); return; }
+      if (groups.some(function (g) { return g.codes.indexOf(codes[0]) !== -1; })) return;
+      if (!last || last.codes.length + codes.length > YAD2_MAX) groups.push({ codes: codes.slice(), ids: [id] });
+      else { last.codes = last.codes.concat(codes); last.ids.push(id); }
+    });
+    var tail = (c.minRooms ? '&minRooms=' + c.minRooms : '') + (c.maxRooms ? '&maxRooms=' + c.maxRooms : '') + (c.maxPrice ? '&maxPrice=' + c.maxPrice : '') +
+      (c.features || []).map(function (f) { return YAD2_FEAT[f] ? '&' + YAD2_FEAT[f] + '=1' : ''; }).join('') +
+      (words.length ? '&text=' + encodeURIComponent(words.join(' ')) : '');
+    return {
+      links: groups.length ? groups.map(function (g) { return { url: YAD2 + 'multiNeighborhood=' + g.codes.join('%2C') + tail, names: nbNames(g.ids) }; }) : [{ url: YAD2_CITY + tail, names: 'כל באר שבע' }],
+      noSite: nbNames(noSite),
+      words: words.join(', ')
+    };
+  }
+  function yad2HTML(c, asButton) {
+    var y = yad2Links(c);
+    return y.links.map(function (l) {
+      if (asButton) return '<a class="btn gold yad2-go" href="' + esc(l.url) + '" target="_blank" rel="noopener"><span>דירות מתאימות ביד2<small>' + esc(l.names) + '</small></span></a>';
+      return '<a class="act" href="' + esc(l.url) + '" target="_blank" rel="noopener">' + UI.icon('search') +
+        '<span class="prop-main">דירות מתאימות ביד2<small class="muted">' + esc(l.names) + '</small></span></a>';
+    }).join('') +
+      (y.noSite ? '<p class="note">ביד2 אין סינון לשכונה: ' + esc(y.noSite) + '</p>' : '') +
+      (y.words ? '<p class="note">רק מודעות שכתוב בהן: ' + esc(y.words) + '</p>' : '');
+  }
+
+  /* בחירת כמה שכונות: שורה סגורה עם מה שנבחר, נפתחת לכפתורים */
+  function nbPick(id, ids, none) {
+    return '<div class="field"><span class="lbl" id="' + id + 'Lbl">שכונות, אפשר לבחור כמה</span><details class="nb-pick" id="' + id + 'Box" data-none="' + esc(none) + '"><summary aria-labelledby="' + id + 'Lbl ' + id + 'Say"><span id="' + id + 'Say"></span></summary>' +
+      UI.toggleGroup(id, D.neighborhoods.map(function (n) { return { id: n.id, label: n.name }; }), ids) +
+      '</details></div>';
+  }
+  function bindNbPick(id) {
+    UI.bindToggleGroup(id);
+    function say() {
+      $('#' + id + 'Say').textContent = nbNames(UI.readToggleGroup(id)) || $('#' + id + 'Box').dataset.none;
+      $('#' + id + 'Group').querySelectorAll('.toggle').forEach(function (b) { b.setAttribute('aria-pressed', b.classList.contains('on')); });
+    }
+    $('#' + id + 'Group').addEventListener('click', say);
+    say();
+  }
 
   function findStreet(street) {
     if (!street) return null;
@@ -264,7 +322,7 @@
     var city = 'כל באר שבע', gov = 'https://www.nadlan.gov.il/?view=';
     var deals = code ? [gov + 'street&id=' + (90000000 + code) + '&page=deals', street] :
       NADLAN_NB[nbId] ? [gov + 'neighborhood&id=' + NADLAN_NB[nbId] + '&page=deals', nb.name] : [gov + 'settlement&id=9000&page=deals', city];
-    var ads = code ? [yad2Street(street), street] : nbId === 'ramot' ? [YAD2_RAMOT, 'רמות'] : [YAD2_CITY, city];
+    var ads = code ? [yad2Street(street), street] : YAD2_NB[nbId] ? [yad2Links({ neighborhoodIds: [nbId] }).links[0].url, nb.name] : [YAD2_CITY, city];
     function row(icon, label, to) {
       return '<a class="act" href="' + esc(to[0]) + '" target="_blank" rel="noopener">' + UI.icon(icon) +
         '<span class="prop-main">' + label + '<small class="muted">' + esc(to[1]) + '</small></span></a>';
@@ -727,7 +785,7 @@
       UI.field('חדרים מ-', UI.numInput('cfMinRooms', c.minRooms)) +
       UI.field('חדרים עד', UI.numInput('cfMaxRooms', c.maxRooms)) +
       UI.field('תקציב עד', UI.numInput('cfMaxPrice', c.maxPrice)) + '</div>';
-    body += UI.field('שכונה מועדפת', UI.select('cfNb', [{ id: '', label: 'לא משנה' }].concat(D.neighborhoods.map(function (n) { return { id: n.id, label: n.name }; })), c.prefNeighborhood || ''));
+    body += nbPick('cfNb', nbsOf(c), 'לא משנה');
     body += UI.field('מאפיינים חובה', UI.toggleGroup('cfFeat', D.features, c.reqFeatures));
     body += UI.field('הערות אישיות', UI.textArea('cfNotes', c.notes, 'העדפות, מצב משפחתי, גמישות במחיר…'));
 
@@ -738,10 +796,12 @@
 
     UI.openModal(isNew ? 'לקוח חדש' : 'עריכת לקוח', body);
     UI.bindToggleGroup('cfFeat');
+    bindNbPick('cfNb');
 
     $('#saveClBtn').addEventListener('click', function () {
       var name = UI.val('cfName');
       if (!name) { UI.toast('חסר שם לקוח'); return; }
+      var nbs = UI.readToggleGroup('cfNb');
       var obj = {
         name: name,
         phone: UI.val('cfPhone'),
@@ -750,7 +810,8 @@
         minRooms: UI.numVal('cfMinRooms'),
         maxRooms: UI.numVal('cfMaxRooms'),
         maxPrice: UI.numVal('cfMaxPrice'),
-        prefNeighborhood: UI.val('cfNb'),
+        prefNeighborhoods: nbs,
+        prefNeighborhood: nbs[0] || '',
         reqFeatures: UI.readToggleGroup('cfFeat'),
         notes: UI.val('cfNotes')
       };
@@ -789,11 +850,11 @@
       body += '<div class="card"><b>דרישות:</b><div class="chips" style="margin-top:8px">' +
         (c.minRooms ? '<span class="chip">חדרים: <span dir="ltr">' + c.minRooms + (c.maxRooms ? '–' + c.maxRooms : '+') + '</span></span>' : '') +
         (c.maxPrice ? '<span class="chip gold">עד ' + D.fmtPrice(c.maxPrice) + '</span>' : '') +
-        (c.prefNeighborhood ? '<span class="chip">' + esc((D.neighborhoods.filter(function (n) { return n.id === c.prefNeighborhood; })[0] || {}).name || '') + '</span>' : '');
+        nbsOf(c).map(function (id) { return '<span class="chip">' + esc(nbName(id)) + '</span>'; }).join('');
       (c.reqFeatures || []).forEach(function (f) { body += '<span class="chip on">' + esc(D.featureLabel(f)) + '</span>'; });
       body += '</div></div>';
       body += '<button class="btn gold" id="matchClBtn">מצאי דירות מתאימות</button><div style="height:8px"></div>' +
-        '<button class="btn soft" id="aiClBtn">חיפוש AI ברשת</button><div style="height:8px"></div>';
+        '<button class="btn soft" id="aiClBtn">חיפוש AI ללקוח</button><div style="height:8px"></div>';
     }
 
     if (c.notes) body += '<div class="card"><b>הערות:</b><div class="note">' + esc(c.notes) + '</div></div>';
@@ -897,9 +958,9 @@
         }
       }
     }
-    if (crit.neighborhoodId) {
+    if (crit.neighborhoodIds && crit.neighborhoodIds.length) {
       max += 20;
-      if (p.neighborhoodId === crit.neighborhoodId) {
+      if (crit.neighborhoodIds.indexOf(p.neighborhoodId) !== -1) {
         score += 20;
         reasons.push({ k: 'ok', text: 'בשכונה הרצויה' });
       } else {
@@ -956,18 +1017,18 @@
 
   /* מה הלקוח מבקש, במבט אחד */
   function wantsHTML(c) {
-    var nb = D.neighborhoods.filter(function (n) { return n.id === c.neighborhoodId; })[0];
+    var nbs = c.neighborhoodIds || [];
     var rooms = c.minRooms && c.maxRooms ? (Number(c.minRooms) === Number(c.maxRooms) ? esc(c.minRooms) : esc(c.minRooms) + ' עד ' + esc(c.maxRooms))
       : c.minRooms ? 'לפחות ' + esc(c.minRooms) : c.maxRooms ? 'עד ' + esc(c.maxRooms) : '';
     var cells = [
-      ['שכונה', nb ? esc(nb.name) : ''],
+      [nbs.length > 1 ? 'שכונות' : 'שכונה', esc(nbNames(nbs))],
       ['חדרים', rooms],
       ['תקציב', c.maxPrice ? 'עד ' + priceHTML(c.maxPrice) : ''],
       ['חובה', (c.features || []).map(function (f) { return esc(D.featureLabel(f)); }).join(', ')]
     ];
     return cells.map(function (x, i) {
       /* הרבה דרישות חובה: שורה משלהן, שלא ידחקו את התקציב */
-      return '<div' + (i === 3 && (c.features || []).length > 2 ? ' class="wide"' : '') + '><dt>' + x[0] + '</dt><dd' + (x[1] ? '' : ' class="any"') + '>' + (x[1] || 'לא משנה') + '</dd></div>';
+      return '<div' + ((i === 3 && (c.features || []).length > 2) || (i === 0 && nbs.length > 1) ? ' class="wide"' : '') + '><dt>' + x[0] + '</dt><dd' + (x[1] ? '' : ' class="any"') + '>' + (x[1] || 'לא משנה') + '</dd></div>';
     }).join('');
   }
 
@@ -980,7 +1041,7 @@
       if (fromClient) {
         crit = {
           minRooms: fromClient.minRooms, maxRooms: fromClient.maxRooms,
-          maxPrice: fromClient.maxPrice, neighborhoodId: fromClient.prefNeighborhood,
+          maxPrice: fromClient.maxPrice, neighborhoodIds: nbsOf(fromClient),
           features: fromClient.reqFeatures || []
         };
       }
@@ -991,18 +1052,20 @@
     html += '<dl class="wants' + (fromClient ? '' : ' hidden') + '" id="mWants">' + wantsHTML(crit) + '</dl>' +
       '<details class="ask" id="mAsk"' + (fromClient ? '' : ' open') + '><summary>' + UI.icon('edit') +
       '<span>' + (fromClient ? 'שינוי הדרישות' : 'מה מחפשים') + '</span></summary>' +
-      UI.field('שכונה', UI.select('mNb', [{ id: '', label: 'הכל' }].concat(D.neighborhoods.map(function (n) { return { id: n.id, label: n.name }; })), crit.neighborhoodId || '')) +
+      nbPick('mNb', crit.neighborhoodIds || [], 'כל העיר') +
       '<div class="grid3">' +
       UI.field('חדרים מ-', UI.numInput('mMinRooms', crit.minRooms)) +
       UI.field('חדרים עד', UI.numInput('mMaxRooms', crit.maxRooms)) +
       UI.field('מחיר עד', UI.numInput('mMaxPrice', crit.maxPrice)) + '</div>' +
       UI.field('מאפיינים חובה', UI.toggleGroup('mFeat', D.features, crit.features)) +
       '<button class="btn gold" id="runMatch">מצאי התאמות</button></details>' +
-      (fromClient ? '<button class="btn soft" id="aiMatch">חיפוש AI ברשת</button>' : '') +
+      '<div class="yad2-list" id="mYad2"></div>' +
+      (fromClient ? '<button class="btn soft" id="aiMatch">חיפוש AI ללקוח</button>' : '') +
       '<div id="matchResults"></div>';
 
     $('#app').innerHTML = html;
     UI.bindToggleGroup('mFeat');
+    bindNbPick('mNb');
     if (fromClient) $('#aiMatch').addEventListener('click', function () { window.Finder.open(fromClient.id); });
 
     function bindResults() {
@@ -1016,7 +1079,7 @@
 
     function runMatchNow() {
       var c = {
-        neighborhoodId: UI.val('mNb'),
+        neighborhoodIds: UI.readToggleGroup('mNb'),
         minRooms: UI.numVal('mMinRooms'),
         maxRooms: UI.numVal('mMaxRooms'),
         maxPrice: UI.numVal('mMaxPrice'),
@@ -1024,7 +1087,8 @@
       };
       $('#mWants').innerHTML = wantsHTML(c);
       $('#mWants').classList.remove('hidden');
-      var noCrit = !c.neighborhoodId && !c.minRooms && !c.maxRooms && !c.maxPrice && !c.features.length;
+      $('#mYad2').innerHTML = yad2HTML(c, true);
+      var noCrit = !c.neighborhoodIds.length && !c.minRooms && !c.maxRooms && !c.maxPrice && !c.features.length;
       var props = Store.state.properties.filter(function (p) { return p.status !== 'sold'; });
 
       var out = '';
@@ -2547,14 +2611,14 @@
     /* לשימוש js/alerts.js ו-js/finder.js */
     tools: {
       findStreet: findStreet, yad2Street: yad2Street, matchCard: matchCard, fmtDate: fmtDate, copyText: copyText,
-      yad2: function (nbId) { return nbId === 'ramot' ? YAD2_RAMOT : YAD2_CITY; },
+      nbsOf: nbsOf, yad2HTML: yad2HTML,
       parseListing: parseListing, priceHTML: priceHTML,
       propertyForm: function (p) { propertyForm(null, p); },
-      neighborhoodName: function (id) { var n = D.neighborhoods.filter(function (x) { return x.id === id; })[0]; return n ? n.name : ''; },
+      neighborhoodName: nbName,
       buyers: function () { return Store.state.clients.filter(function (c) { return c.type !== 'seller' && c.status !== 'closed'; }); },
       have: function (p) { return !!p.houseNum && Store.state.properties.some(function (x) { return x.street === p.street && String(x.houseNum) === p.houseNum; }); },
       score: function (p, c, skipFeatures) {
-        return scoreProperty(p, { maxPrice: c.maxPrice, minRooms: c.minRooms, maxRooms: c.maxRooms, neighborhoodId: c.prefNeighborhood, features: skipFeatures ? [] : c.reqFeatures });
+        return scoreProperty(p, { maxPrice: c.maxPrice, minRooms: c.minRooms, maxRooms: c.maxRooms, neighborhoodIds: nbsOf(c), features: skipFeatures ? [] : c.reqFeatures });
       }
     }
   };

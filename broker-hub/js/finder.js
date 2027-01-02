@@ -4,7 +4,6 @@
 (function () {
   'use strict';
   var UI = window.UI, D = window.AppData, Store = window.Store, tools = window.Screens.tools, esc = UI.esc;
-  var YAD2_FEAT = { elevator: 'elevator', parking: 'parking', mamad: 'shelter', balcony: 'balcony', renovated: 'renovated', storage: 'warehouse' };
   function $(id) { return document.getElementById(id); }
 
   function roomsText(c) {
@@ -12,8 +11,8 @@
       : c.minRooms ? 'לפחות ' + c.minRooms : c.maxRooms ? 'עד ' + c.maxRooms : '';
   }
   function wants(c) {
-    var nb = tools.neighborhoodName(c.prefNeighborhood), rooms = roomsText(c);
-    return ['אזור: ' + (c.prefNeighborhood === 'ramot' ? 'רמות (כולל רמות הרכס)' : nb || 'כל העיר'),
+    var nbs = tools.nbsOf(c).map(function (id) { return id === 'ramot' ? 'רמות (כולל רמות הרכס)' : tools.neighborhoodName(id); }).filter(Boolean), rooms = roomsText(c);
+    return ['אזור: ' + (nbs.join(' או ') || 'כל העיר'),
       rooms ? 'חדרים: ' + rooms : '',
       c.maxPrice ? 'מחיר: עד ' + Number(c.maxPrice).toLocaleString('en-US') + ' ₪' : '',
       (c.reqFeatures || []).length ? 'חובה: ' + c.reqFeatures.map(function (f) { return D.featureLabel(f); }).join(', ') : ''].filter(Boolean);
@@ -30,10 +29,6 @@
       'ענה בבלוק קוד אחד, עד 15 דירות, שורה לכל דירה, בדיוק כך:\nרחוב ומספר | שכונה | מחיר | חדרים | מ״ר | קומה | מאפיינים | אתר';
   }
   function googleUrl(q) { return 'https://www.google.com/search?udm=50&hl=he&q=' + encodeURIComponent(q); }
-  function yad2Url(c) {
-    return tools.yad2(c.prefNeighborhood) + (c.minRooms ? '&minRooms=' + c.minRooms : '') + (c.maxRooms ? '&maxRooms=' + c.maxRooms : '') +
-      (c.maxPrice ? '&maxPrice=' + c.maxPrice : '') + (c.reqFeatures || []).map(function (f) { return YAD2_FEAT[f] ? '&' + YAD2_FEAT[f] + '=1' : ''; }).join('');
-  }
 
   /* התשובה → דירות. מספר לא הגיוני או "לא ידוע" נשאר ריק, בלי ניחוש */
   function num(s, lo, hi) {
@@ -47,7 +42,7 @@
   }
   function read(text) {
     var seen = {}, out = [];
-    String(text || '').slice(0, 20000).split('\n').forEach(function (line) {
+    String(text || '').slice(0, 40000).split('\n').forEach(function (line) {
       var x = line.replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069*`]/g, '').replace(/^\s*(?:\d+[.)]\s+)?\|?|\|?\s*$/g, '').split(/\s*[|\t]\s*/).map(function (s) { return s.trim(); });
       if (x.length < 6 || /^רחוב ומספר/.test(x[0]) || /^[-: ]+$/.test(x[1])) return;
       var price = num(x[2], 200000, 20000000), rooms = num(x[3], 1, 12), sqm = num(x[4], 15, 1500);
@@ -59,12 +54,12 @@
       var p = {
         street: hit ? hit.street : street, houseNum: m ? m[2] : '', neighborhoodId: nb, neighborhoodName: tools.neighborhoodName(nb) || hood || 'באר שבע',
         price: price, rooms: rooms, sqm: sqm, floor: /קרקע/.test(x[5]) ? 0 : num(x[5], 0, 60),
-        features: tools.parseListing(stated(x[6])).features, site: (x[7] || '').replace(/לא ידוע|https?:\S*/g, '').slice(0, 20).trim(), status: 'new'
+        features: tools.parseListing(stated(x[6])).features, site: (x[7] || '').replace(/לא ידוע|https?:\S*/g, '').slice(0, 20).trim(), note: (x[8] || '').slice(0, 120), status: 'new'
       };
       var key = [p.street, p.houseNum, p.price, p.sqm].join('|');
       if (!seen[key]) { seen[key] = 1; out.push(p); }
     });
-    return out.slice(0, 30);
+    return out.slice(0, 60);
   }
 
   function judge(p, c) {
@@ -88,15 +83,21 @@
   function open(id) {
     var c = Store.get('clients', id);
     if (!c) return;
-    UI.openModal('חיפוש AI ברשת', '<p class="note ai-gap">' + esc(wants(c).join(' · ')) + '</p>' +
+    UI.openModal('חיפוש AI ללקוח', '<p class="note ai-gap">' + esc(wants(c).join(' · ')) + '</p>' +
+      '<div class="card"><b>בדיקת AI של המודעות</b><p class="note">פותחים אתר, מצלמים מסך של רשימת הדירות, וה-AI קורא את כולן ובודק התאמה. עובד עם יד2, מדלן וכל אתר אחר.</p>' +
+      tools.yad2HTML({ neighborhoodIds: tools.nbsOf(c), minRooms: c.minRooms, maxRooms: c.maxRooms, maxPrice: c.maxPrice, features: c.reqFeatures }) +
+      '<input type="file" id="aiPics" class="hidden" accept="image/*,application/pdf" multiple />' +
+      '<button class="btn gold" id="aiCheck">' + (window.Checker.ready() ? 'בחירת צילומי המסך' : 'חיבור ה-AI, פעם אחת ובחינם') + '</button>' +
+      '<p class="note">באייפון, אחרי צילום מסך ב-Safari, אפשר לבחור "דף מלא" וכל הרשימה נכנסת בתמונה אחת.</p>' +
+      (window.Checker.ready() ? '<button class="list-link" id="aiSetup">הגדרת ה-AI</button>' : '') + '</div>' +
+      '<p class="note" id="aiSay" aria-live="polite"></p><div id="aiList"></div>' +
+      '<div class="card"><b>או: חיפוש בכל הרשת</b>' +
       UI.field('עוד בקשות', UI.textInput('aiExtra', c.aiExtra || '', 'למשל: קומה נמוכה, קרוב לבית ספר'), 'שם וטלפון של הלקוח לא נשלחים.') +
-      '<a class="btn gold" id="aiGo" target="_blank" rel="noopener">1. חיפוש עם ה-AI של Google</a>' +
+      '<a class="btn soft" id="aiGo" target="_blank" rel="noopener">1. חיפוש עם ה-AI של Google</a>' +
       '<p class="note ai-gap">בתשובה לוחצים על סמל ההעתקה שליד הרשימה, וחוזרים לכאן.</p>' +
       '<button class="btn soft" id="aiShow">2. הצגת הדירות שהעתקתי</button>' +
       '<div class="hidden" id="aiManual">' + UI.field('הדביקי כאן את התשובה', UI.textArea('aiText', '', '')) + '<button class="btn soft" id="aiRead">הצגת הדירות</button></div>' +
-      '<p class="note" id="aiSay" aria-live="polite"></p><div id="aiList"></div>' +
-      '<div class="act-list"><a class="act" href="' + esc(yad2Url(c)) + '" target="_blank" rel="noopener">' + UI.icon('search') + '<span class="prop-main">אותן דרישות ביד2<small class="muted">חיפוש מסונן, בלי AI</small></span></a>' +
-      '<button class="act" id="aiCopy">' + UI.icon('edit') + '<span class="prop-main">העתקת השאלה<small class="muted">להדבקה ב-ChatGPT או ב-AI אחר</small></span></button></div>');
+      '<div class="act-list"><button class="act" id="aiCopy">' + UI.icon('edit') + '<span class="prop-main">העתקת השאלה<small class="muted">להדבקה ב-ChatGPT או ב-AI אחר</small></span></button></div></div>');
     var q = function () { return question(c, clean(UI.val('aiExtra'), c)); };
     function link() { $('aiGo').href = googleUrl(q()); }
     function keep(more) { Store.update('clients', id, Object.assign({ aiExtra: UI.val('aiExtra') }, more)); c = Store.get('clients', id) || c; }
@@ -108,13 +109,25 @@
       $('aiManual').classList.add('hidden');
       draw(true);
     }
+    function pics(files) {
+      var b = $('aiCheck'), here = function (t) { if (b.isConnected) say(t); };
+      b.disabled = true; $('aiSay').scrollIntoView({ block: 'center' });
+      window.Checker.read(files, here).then(function (text) {
+        var list = read(text);
+        if (!list.length) { here('לא מצאתי בצילום דירות למכירה בבאר שבע. צלמי את רשימת הדירות עצמה.'); return; }
+        /* נשמר גם אם החלון נסגר באמצע */
+        Store.update('clients', id, { aiFound: { at: new Date().toLocaleDateString('sv-SE'), list: list } });
+        c = Store.get('clients', id) || c;
+        if (b.isConnected) draw(true);
+      }).catch(function (e) { here(e.say || 'משהו השתבש. נסי שוב.'); }).then(function () { b.disabled = false; });
+    }
     function draw(go) {
       var f = c.aiFound;
       if (!f || !Array.isArray(f.list) || !f.list.length) return;
       var rows = f.list.map(function (p) { return { p: p, j: judge(p, c) }; }).sort(function (a, b) { return (b.j ? b.j.score : 0) - (a.j ? a.j.score : 0); });
-      say((rows.length === 1 ? 'דירה אחת' : rows.length + ' דירות') + ', חיפוש מ-' + tools.fmtDate(f.at) + '. ה-AI יכול לטעות: לבדוק את המודעה לפני שמציעים ללקוח.');
+      say((rows.length === 1 ? 'דירה אחת' : rows.length + ' דירות') + ', בדיקה מ-' + tools.fmtDate(f.at) + '. ה-AI יכול לטעות: לבדוק את המודעה לפני שמציעים ללקוח.');
       $('aiList').innerHTML = rows.map(function (r, i) {
-        return tools.matchCard(r.p, r.j).replace(' tabindex="0"', '') + '<div class="copybar ai-acts"><span class="note">' + esc(size(r.p)) + '</span><a class="btn sm ghost" href="' + esc(checkUrl(r.p)) + '" target="_blank" rel="noopener">בדיקה' + (r.p.site ? ' ב' + esc(r.p.site) : ' ברשת') + '</a>' +
+        return tools.matchCard(r.p, r.j).replace(' tabindex="0"', '') + '<div class="copybar ai-acts"><span class="note">' + esc(size(r.p)) + (r.p.note ? '<br>' + esc(r.p.note) : '') + '</span><a class="btn sm ghost" href="' + esc(checkUrl(r.p)) + '" target="_blank" rel="noopener">בדיקה' + (r.p.site ? ' ב' + esc(r.p.site) : ' ברשת') + '</a>' +
           (tools.have(r.p) ? '<span class="note">כבר ברשימה שלך</span>' : '<button class="btn sm ghost" data-ai="' + i + '">הוספה לנכסים</button>') + '</div>';
       }).join('');
       $('aiList').querySelectorAll('[data-ai]').forEach(function (b) {
@@ -128,6 +141,10 @@
       if (go) $('aiSay').scrollIntoView({ block: 'start' });
     }
     link(); draw(false);
+    var back = function () { open(id); };
+    $('aiCheck').addEventListener('click', function () { if (window.Checker.ready()) $('aiPics').click(); else window.Checker.connect(back); });
+    if ($('aiSetup')) $('aiSetup').addEventListener('click', function () { window.Checker.connect(back); });
+    $('aiPics').addEventListener('change', function () { var l = Array.prototype.slice.call(this.files); this.value = ''; if (l.length) pics(l); });
     $('aiExtra').addEventListener('input', link);
     $('aiGo').addEventListener('click', function () { keep(); });
     $('aiCopy').addEventListener('click', function () { keep(); tools.copyText(q()); });
