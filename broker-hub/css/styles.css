@@ -177,6 +177,10 @@ input,select,textarea{font-family:inherit;font-size:var(--text-md)}
 .sheet-desc{margin-top:var(--s3);color:var(--color-ink-2)}
 .modal .rows{margin:var(--s4) 0}
 .act-list{margin-top:var(--s2)}
+.yad2-list{display:grid;gap:var(--s2);margin:var(--s2) 0}
+.yad2-list .note{margin:0}
+.yad2-go{height:auto;padding-block:var(--s2);text-align:center}
+.yad2-go small{display:block;font-size:var(--text-sm);font-weight:400;line-height:1.3}
 .act{
   display:flex;align-items:center;gap:var(--s3);width:100%;min-height:54px;text-align:right;
   font-size:var(--text-md);font-weight:600;border-top:1px solid var(--color-rule);
@@ -214,6 +218,7 @@ a.act{text-decoration:none;color:inherit}
 .wants>div{flex:0 0 auto;max-width:100%}
 .wants>div:first-child{flex:0 1 auto;min-width:0}
 .wants>.wide{flex:0 0 100%;display:flex;gap:var(--s2);align-items:baseline}
+.wants>.wide:first-child{flex:0 0 100%}
 .wants>.wide dd{font-size:var(--text-sm)}
 .wants dt{font-size:var(--text-xs);color:var(--color-ink-2)}
 .wants dd{font-size:var(--text-md);font-weight:700;line-height:1.25;overflow-wrap:anywhere}
@@ -334,6 +339,13 @@ body:has(.send-dock) .toast{bottom:calc(var(--safe-bot) + var(--tabs) + 84px)}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .toggle-row{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.field .lbl{display:block;font-size:var(--text-sm);font-weight:600;color:var(--color-ink-2);margin-bottom:5px}
+.nb-pick{border-radius:var(--r-ctl);box-shadow:inset 0 0 0 1px var(--color-edge);background:var(--color-light)}
+.nb-pick summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:var(--s2);padding:var(--s2) var(--s3);cursor:pointer;list-style:none;overflow-wrap:anywhere}
+.nb-pick summary::-webkit-details-marker{display:none}
+.nb-pick summary::after{content:"";flex:none;width:8px;height:8px;margin:0 var(--s1);border:solid var(--color-ink-2);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+.nb-pick[open] summary::after{transform:translateY(2px) rotate(225deg)}
+.nb-pick .toggle-row{padding:var(--s2) var(--s3) var(--s3)}
 .toggle{
   min-height:44px;display:inline-flex;align-items:center;padding:0 14px;
   border-radius:var(--r-ctl);font-size:var(--text-sm);font-weight:600;
@@ -531,3 +543,9 @@ body:has(.dock) .toast{bottom:calc(var(--safe-bot) + 124px)}
   body,.topbar,.tabbar,.send-dock{max-width:640px;margin-inline:auto}
   .modal-card{max-width:640px}
 }
+
+/* בדיקת AI מצילומי מסך */
+.ai-steps{margin:0 0 var(--s3);padding-inline-start:22px;line-height:1.7}
+button.list-link{background:none;border:0;padding:0;min-height:44px;font:inherit;font-size:var(--text-sm);color:var(--color-enamel);text-decoration:underline;cursor:pointer}
+#aiCheck{margin:var(--s3) 0}
+.ai-steps+.btn{margin-bottom:var(--s3)}
